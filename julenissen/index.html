@@ -194,8 +194,8 @@
             oscillator.type = 'sine';
             oscillator.frequency.value = frequency;
             gain.gain.setValueAtTime(0, start);
-            gain.gain.linearRampToValueAtTime(.11, start + .025);
-            gain.gain.setValueAtTime(.11, start + .22);
+            gain.gain.linearRampToValueAtTime(.42, start + .025);
+            gain.gain.setValueAtTime(.42, start + .22);
             gain.gain.linearRampToValueAtTime(0, start + .28);
             oscillator.connect(gain);
             gain.connect(audioContext.destination);
@@ -231,12 +231,12 @@
       const norwegianVoices = window.speechSynthesis.getVoices()
         .filter(voice => /^(nb|no)(-|_)/i.test(voice.lang));
       const norwegianVoice = norwegianVoices.find(voice =>
-        /\b(male|masculine|man|mann|gutt|henrik|magnus|olav|ulf|lars|nils|erik|anders|jonas|thomas)\b/i.test(voice.name)
+        /\b(male|masculine|man|mann|gutt|henrik|magnus|olav|ulf|lars|nils|erik|eirik|anders|jonas|thomas|knut|morten|svein|eivind|bjørn|bjorn|tor)\b/i.test(voice.name)
       ) || norwegianVoices[0];
       if (norwegianVoice) utterance.voice = norwegianVoice;
       utterance.lang = norwegianVoice ? norwegianVoice.lang : 'nb-NO';
-      utterance.rate = .9;
-      utterance.pitch = .94;
+      utterance.rate = .96;
+      utterance.pitch = 1;
       utterance.onend = finish;
       utterance.onerror = finish;
       window.speechSynthesis.speak(utterance);
