@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10241f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>En telefon fra julenissen</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #10241f;
+      color: #fff8e9;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      min-width: 100%;
+      min-height: 100%;
+      margin: 0;
+      overflow: hidden;
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100svh;
+      background:
+        radial-gradient(ellipse at 50% 34%, rgba(35, 91, 72, .66), transparent 49%),
+        linear-gradient(160deg, #10241f 5%, #18392e 61%, #0c1c19);
+    }
+
+    button { font: inherit; }
+
+    .scene {
+      position: relative;
+      display: flex;
+      width: 100%;
+      min-height: 100vh;
+      min-height: 100svh;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      overflow: hidden;
+      padding: 0;
+      border: 0;
+      color: inherit;
+      text-align: center;
+      cursor: pointer;
+      background: transparent;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .scene:focus-visible { outline: 3px solid #f1c96b; outline-offset: -7px; }
+
+    .snow {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: .7;
+    }
+
+    .topline, .message, .sound-note {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .character {
+      display: grid;
+      flex: 1 1 auto;
+      width: 100vw;
+      min-height: 0;
+      place-items: center;
+      padding: 0;
+    }
+
+    .santa {
+      display: block;
+      width: min(100vw, 700px);
+      height: min(78vh, 700px);
+      height: min(78svh, 700px);
+      object-fit: cover;
+      object-position: 58% center;
+      filter: drop-shadow(0 18px 26px rgba(0, 0, 0, .28));
+      transform-origin: center;
+      pointer-events: none;
+    }
+
+    .is-ringing .santa { animation: ring 180ms ease-in-out infinite alternate; }
+    .is-speaking .santa { animation: talk 380ms ease-in-out infinite alternate; }
+
+    .is-ending { animation: fade-out .7s ease forwards; }
+    .is-closed { background: #08120f; }
+
+    @keyframes ring {
+      from { transform: rotate(-2deg) translateX(-2px); }
+      to { transform: rotate(2deg) translateX(2px); }
+    }
+
+    @keyframes talk {
+      from { transform: translateY(0); }
+      to { transform: translateY(-4px); }
+    }
+
+    @keyframes fade-out {
+      to { opacity: 0; transform: scale(.98); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+    }
+  </style>
+</head>
+<body>
+  <button class="scene" id="scene" type="button" aria-label="Trykk for å svare på telefonen">
+    <svg class="snow" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g fill="#fff" opacity=".8">
+        <circle cx="32" cy="106" r="2"/><circle cx="91" cy="202" r="1.5"/><circle cx="350" cy="116" r="2"/>
+        <circle cx="300" cy="256" r="1.5"/><circle cx="48" cy="365" r="1.4"/><circle cx="336" cy="427" r="2"/>
+        <circle cx="91" cy="521" r="1.6"/><circle cx="278" cy="602" r="1.4"/><circle cx="24" cy="702" r="2"/>
+        <circle cx="364" cy="744" r="1.4"/><circle cx="194" cy="144" r="1.4"/><circle cx="226" cy="352" r="1.7"/>
+      </g>
+      <g fill="none" stroke="#fff" stroke-width="1.2" opacity=".65">
+        <path d="M142 111v10m-5-5h10m-8.5-3.5 7 7m0-7-7 7"/>
+        <path d="M320 190v9m-4.5-4.5h9m-7.7-3.2 6.4 6.4m0-6.4-6.4 6.4"/>
+        <path d="M57 584v9m-4.5-4.5h9m-7.7-3.2 6.4 6.4m0-6.4-6.4 6.4"/>
+      </g>
+    </svg>
+
+    <div class="topline"><span class="live-dot" aria-hidden="true"></span><span id="call-status">Innkommende samtale</span></div>
+
+    <div class="character">
+      <img class="santa" src="santa.png" alt="Julenissen">
+    </div>
+
+    <div class="message" aria-live="polite" aria-atomic="true">
+      <p class="caller">Julenissen ringer</p>
+      <h1 id="message">Telefonen ringer …</h1>
+      <p class="hint" id="hint">Trykk én gang på skjermen for å svare</p>
+    </div>
+    <p class="sound-note" id="sound-note">Skru opp lyden på telefonen</p>
+  </button>
+
+  <script>
+    const scene = document.querySelector('#scene');
+    const message = document.querySelector('#message');
+    const hint = document.querySelector('#hint');
+    const status = document.querySelector('#call-status');
+    const soundNote = document.querySelector('#sound-note');
+
+    const lines = [
+      'Hallo, er det noen snille barn her?',
+      'Er Lukas og Leah her?',
+      'Rudolf har vondt i magen, og jeg orker ikke å sitte i vogna bak ham. Han promper noe helt forferdelig! Jeg har fått alvene til å legge en liten gave i nærheten av der dere vet. Håper dere finner det.'
+    ];
+
+    let step = 0;
+    let audioContext;
+    let exitTapTimer;
+    let speechTimer;
+    let isSpeaking = false;
+    let canExit = false;
+
+    function ringOnce() {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+
+      audioContext = new AudioContextClass();
+      audioContext.resume();
+      const now = audioContext.currentTime;
+      [0, .48, .96].forEach(start => {
+        [440, 480].forEach(frequency => {
+          const oscillator = audioContext.createOscillator();
+          const gain = audioContext.createGain();
+          oscillator.type = 'sine';
+          oscillator.frequency.value = frequency;
+          gain.gain.setValueAtTime(0, now + start);
+          gain.gain.linearRampToValueAtTime(.11, now + start + .025);
+          gain.gain.setValueAtTime(.11, now + start + .22);
+          gain.gain.linearRampToValueAtTime(0, now + start + .27);
+          oscillator.connect(gain);
+          gain.connect(audioContext.destination);
+          oscillator.start(now + start);
+          oscillator.stop(now + start + .28);
+        });
+      });
+    }
+
+    function say(text, onDone) {
+      message.textContent = text;
+      scene.classList.add('is-speaking');
+      isSpeaking = true;
+      let finished = false;
+      const finish = () => {
+        if (finished) return;
+        finished = true;
+        clearTimeout(speechTimer);
+        scene.classList.remove('is-speaking');
+        isSpeaking = false;
+        if (onDone) onDone();
+      };
+
+      if (!('speechSynthesis' in window)) {
+        soundNote.textContent = 'Tale er ikke tilgjengelig i denne nettleseren';
+        speechTimer = window.setTimeout(finish, Math.min(8000, Math.max(2200, text.length * 55)));
+        return;
+      }
+
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      const norwegianVoice = window.speechSynthesis.getVoices().find(voice => /^nb(-|_)/i.test(voice.lang))
+        || window.speechSynthesis.getVoices().find(voice => /^no(-|_)/i.test(voice.lang));
+      if (norwegianVoice) utterance.voice = norwegianVoice;
+      utterance.lang = norwegianVoice ? norwegianVoice.lang : 'nb-NO';
+      utterance.rate = .84;
+      utterance.pitch = .72;
+      utterance.onend = finish;
+      utterance.onerror = finish;
+      window.speechSynthesis.speak(utterance);
+      speechTimer = window.setTimeout(finish, Math.max(9000, text.length * 105));
+    }
+
+    function startAnswering() {
+      status.textContent = 'Kobler til …';
+      hint.textContent = 'Julenissen svarer';
+      scene.classList.add('is-ringing');
+      ringOnce();
+      window.setTimeout(() => {
+        scene.classList.remove('is-ringing');
+        status.textContent = 'Samtalen er tilkoblet';
+        say(lines[0], () => {
+          step = 1;
+          hint.textContent = 'Trykk én gang for å snakke med nissen';
+        });
+      }, 1450);
+    }
+
+    function finishCall() {
+      window.speechSynthesis && window.speechSynthesis.cancel();
+      scene.classList.add('is-ending');
+      window.setTimeout(() => {
+        window.close();
+        scene.classList.remove('is-ending');
+        scene.classList.add('is-closed');
+        status.textContent = 'Samtalen avsluttet';
+        message.textContent = 'God jul, Lukas og Leah!';
+        hint.textContent = 'Nissen ønsker dere en magisk julekveld';
+        soundNote.textContent = '';
+        scene.setAttribute('aria-label', 'Samtalen er avsluttet. God jul!');
+      }, 650);
+    }
+
+    scene.addEventListener('click', () => {
+      if (isSpeaking || step === 0 && status.textContent !== 'Innkommende samtale') return;
+
+      if (step === 0) {
+        step = -1;
+        if (document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        }
+        startAnswering();
+        return;
+      }
+
+      if (step === 1 || step === 2) {
+        if (step === 1) {
+          say(lines[1], () => {
+            step = 2;
+            hint.textContent = 'Trykk én gang til for å høre resten';
+          });
+        } else {
+          say(lines[2], () => {
+            step = 3;
+            canExit = true;
+            hint.textContent = 'Trykk to ganger raskt for å avslutte samtalen';
+          });
+        }
+        return;
+      }
+
+      if (step === 3 && canExit) {
+        if (exitTapTimer) {
+          clearTimeout(exitTapTimer);
+          exitTapTimer = undefined;
+          finishCall();
+        } else {
+          hint.textContent = 'Trykk én gang til raskt for å avslutte samtalen';
+          exitTapTimer = window.setTimeout(() => {
+            exitTapTimer = undefined;
+            hint.textContent = 'Trykk to ganger raskt for å avslutte samtalen';
+          }, 650);
+        }
+      }
+    });
+
+    window.addEventListener('pagehide', () => {
+      if (audioContext && audioContext.state !== 'closed') audioContext.close();
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    });
+  </script>
+</body>
+</html>
