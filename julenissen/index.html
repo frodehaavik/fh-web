@@ -178,29 +178,32 @@
     let isSpeaking = false;
     let canExit = false;
 
-    function ringOnce() {
+    function ringForCall() {
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
       if (!AudioContextClass) return;
 
       audioContext = new AudioContextClass();
       audioContext.resume();
       const now = audioContext.currentTime;
-      [0, .48, .96].forEach(start => {
-        [440, 480].forEach(frequency => {
-          const oscillator = audioContext.createOscillator();
-          const gain = audioContext.createGain();
-          oscillator.type = 'sine';
-          oscillator.frequency.value = frequency;
-          gain.gain.setValueAtTime(0, now + start);
-          gain.gain.linearRampToValueAtTime(.11, now + start + .025);
-          gain.gain.setValueAtTime(.11, now + start + .22);
-          gain.gain.linearRampToValueAtTime(0, now + start + .27);
-          oscillator.connect(gain);
-          gain.connect(audioContext.destination);
-          oscillator.start(now + start);
-          oscillator.stop(now + start + .28);
+      for (let ring = 0; ring < 8; ring += 1) {
+        [0, .42].forEach(pulse => {
+          [440, 480].forEach(frequency => {
+            const start = now + ring * 1.4 + pulse;
+            const oscillator = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+            oscillator.type = 'sine';
+            oscillator.frequency.value = frequency;
+            gain.gain.setValueAtTime(0, start);
+            gain.gain.linearRampToValueAtTime(.11, start + .025);
+            gain.gain.setValueAtTime(.11, start + .22);
+            gain.gain.linearRampToValueAtTime(0, start + .28);
+            oscillator.connect(gain);
+            gain.connect(audioContext.destination);
+            oscillator.start(start);
+            oscillator.stop(start + .29);
+          });
         });
-      });
+      }
     }
 
     function say(text, onDone) {
@@ -225,12 +228,15 @@
 
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(text);
-      const norwegianVoice = window.speechSynthesis.getVoices().find(voice => /^nb(-|_)/i.test(voice.lang))
-        || window.speechSynthesis.getVoices().find(voice => /^no(-|_)/i.test(voice.lang));
+      const norwegianVoices = window.speechSynthesis.getVoices()
+        .filter(voice => /^(nb|no)(-|_)/i.test(voice.lang));
+      const norwegianVoice = norwegianVoices.find(voice =>
+        /\b(male|masculine|man|mann|gutt|henrik|magnus|olav|ulf|lars|nils|erik|anders|jonas|thomas)\b/i.test(voice.name)
+      ) || norwegianVoices[0];
       if (norwegianVoice) utterance.voice = norwegianVoice;
       utterance.lang = norwegianVoice ? norwegianVoice.lang : 'nb-NO';
-      utterance.rate = .84;
-      utterance.pitch = .72;
+      utterance.rate = .9;
+      utterance.pitch = .94;
       utterance.onend = finish;
       utterance.onerror = finish;
       window.speechSynthesis.speak(utterance);
@@ -241,7 +247,7 @@
       status.textContent = 'Kobler til …';
       hint.textContent = 'Julenissen svarer';
       scene.classList.add('is-ringing');
-      ringOnce();
+      ringForCall();
       window.setTimeout(() => {
         scene.classList.remove('is-ringing');
         status.textContent = 'Samtalen er tilkoblet';
@@ -249,7 +255,7 @@
           step = 1;
           hint.textContent = 'Trykk én gang for å snakke med nissen';
         });
-      }, 1450);
+      }, 11000);
     }
 
     function finishCall() {
