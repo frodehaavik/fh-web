@@ -244,18 +244,17 @@
     }
 
     function startAnswering() {
-      status.textContent = 'Kobler til …';
+      status.textContent = 'Samtalen er tilkoblet';
       hint.textContent = 'Julenissen svarer';
       scene.classList.add('is-ringing');
       ringForCall();
       window.setTimeout(() => {
         scene.classList.remove('is-ringing');
-        status.textContent = 'Samtalen er tilkoblet';
-        say(lines[0], () => {
-          step = 1;
-          hint.textContent = 'Trykk én gang for å snakke med nissen';
-        });
       }, 11000);
+      say(lines[0], () => {
+        step = 1;
+        hint.textContent = 'Trykk én gang for å snakke med nissen';
+      });
     }
 
     function finishCall() {
