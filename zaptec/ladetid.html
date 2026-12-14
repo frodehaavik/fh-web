@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ladetid – Nissan Leaf</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f4f4;font-family:Arial,sans-serif;color:#222;display:flex;justify-content:center;min-height:100dvh}.container{width:100%;max-width:480px;background:white;padding:20px;border-radius:12px;box-shadow:0 0 12px #0001}h2{margin:0 0 8px;font-size:22px}p{line-height:1.5}label{display:block;font-weight:bold;font-size:14px;margin-top:20px}.slider-label{text-align:center;font-weight:bold;margin:8px 0;font-size:20px}input[type=range]{width:100%;margin:6px 0;accent-color:#2563eb}.limits{display:flex;justify-content:space-between;font-size:12px;color:#666}.result{margin-top:24px;padding:18px;background:#f4f7fb;border-radius:10px;text-align:center}#tid{font-size:30px;font-weight:bold;margin:10px 0}#detaljer{font-size:14px;line-height:1.6}.note{font-size:12px;color:#555}button{border:1px solid #ccc;background:white;border-radius:6px;padding:9px 14px;cursor:pointer;font-size:14px}button:focus-visible,input:focus-visible{outline:2px solid #2563eb;outline-offset:3px}@media(max-width:600px){.container{border-radius:0;max-width:100%}}
+</style>
+</head>
+<body><main class="container">
+<h2>Ladetidkalkulator</h2><p class="note">Nissan Leaf 2021 · Zaptec 32 A</p>
+<form id="kalkulator">
+<label for="batteri">Batteristørrelse (kWh)</label><div class="slider-label" id="batteri-verdi"></div><input type="range" id="batteri" min="20" max="150" value="62" step="1"><div class="limits"><span>20 kWh</span><span>150 kWh</span></div>
+<label for="start">Batterinivå nå</label><div class="slider-label" id="start-verdi"></div><input type="range" id="start" min="0" max="100" value="50"><div class="limits"><span>0 %</span><span>100 %</span></div>
+<label for="slutt">Ønsket batterinivå</label><div class="slider-label" id="slutt-verdi"></div><input type="range" id="slutt" min="0" max="100" value="80"><div class="limits"><span>0 %</span><span>100 %</span></div>
+<label for="ampere">Ladestrøm</label><div class="slider-label" id="ampere-verdi"></div><input type="range" id="ampere" min="6" max="32" value="16" step="1"><div class="limits"><span>6 A</span><span>32 A</span></div>
+<p><button type="button" id="standard">16 A (50 %)</button> <button type="button" id="maal">Mål: 80 %</button></p>
+</form>
+<section class="result" aria-live="polite"><div>Estimert ladetid</div><div id="tid"></div><div id="detaljer"></div></section>
+<p class="note">Forutsetter 230 V enfase, maksimalt 6,6 kW AC i bilen og 90 % ladevirkningsgrad. Batteristørrelsen brukes som anslått kapasitet. Faktisk ladetid varierer med tilgjengelig effekt, temperatur og batteriets tilstand.</p>
+<p class="note">Kalkulatoren styrer ikke laderen. Still inn strømmen i Zaptec separat. Ved gjentatte utkoblinger bør elektriker kontrollere anlegget og vurdere dynamisk lastbalansering.</p>
+</main><script>
+const el = id => document.getElementById(id);
+const fmt = (n,d=1) => n.toLocaleString('nb-NO',{minimumFractionDigits:d,maximumFractionDigits:d});
+function oppdater(){
+ const batteri=Number(el('batteri').value), start=Number(el('start').value), slutt=Number(el('slutt').value), amp=Number(el('ampere').value);
+ el('batteri-verdi').textContent=batteri+' kWh';
+ el('start-verdi').textContent=start+' %';
+ el('slutt-verdi').textContent=slutt+' %';
+ el('ampere-verdi').textContent=amp+' A ('+fmt(amp/32*100,amp%8===0?0:1)+' %)';
+ const effekt=Math.min(230*amp/1000,6.6);
+ const energi=Math.max(0,(slutt-start)/100*batteri);
+ const minutter=Math.round(energi/(effekt*0.9)*60);
+ el('tid').textContent=start>=slutt?'0 t 0 min':Math.floor(minutter/60)+' t '+minutter%60+' min';
+ el('detaljer').textContent=(start>=slutt?'Ønsket nivå er allerede nådd. · ':'')+'Ladeeffekt: '+fmt(effekt,2)+' kW · Energi fra strømnettet: '+fmt(energi/0.9)+' kWh';
+}
+el('kalkulator').addEventListener('input',oppdater);
+el('kalkulator').addEventListener('submit',e=>e.preventDefault());
+el('standard').addEventListener('click',()=>{el('ampere').value=16;oppdater()});
+el('maal').addEventListener('click',()=>{el('slutt').value=80;oppdater()});
+oppdater();
+</script></body></html>
