@@ -15,6 +15,7 @@
             --paper: #fbfcfa;
             --aqua: #dceee8;
             --sun: #e9b64d;
+            --primary-value-size: clamp(42px, 7vw, 66px);
         }
 
         * { box-sizing: border-box; }
@@ -71,7 +72,7 @@
 
         .wind-kicker { margin: 0 0 4px; color: #c5e0d6; font-size: 12px; }
 
-        .wind-speed { margin: 0; font-size: clamp(42px, 7vw, 66px); font-weight: 720; line-height: 1; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+        .wind-speed { margin: 0; font-size: var(--primary-value-size); font-weight: 720; line-height: 1; letter-spacing: 0; font-variant-numeric: tabular-nums; }
 
         .wind-speed small { font-size: 17px; font-weight: 550; }
 
@@ -130,7 +131,7 @@
 
         .rain-summary-value { display: flex; align-items: baseline; gap: 5px; }
 
-        .rain-percent, .rain-temperature { font-size: clamp(42px, 7vw, 66px); font-weight: 730; line-height: 1; font-variant-numeric: tabular-nums; }
+        .rain-percent, .rain-temperature { font-size: var(--primary-value-size); font-weight: 730; line-height: 1; font-variant-numeric: tabular-nums; }
 
         .rain-percent-sign, .rain-temperature-unit { color: #f1c764; font-size: 12px; font-weight: 650; }
 
