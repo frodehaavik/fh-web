@@ -317,7 +317,7 @@
                 <h2 id="tide-title">Flo og fjære</h2>
                 <p class="tide-source">Ved Lysefjordbrua · prognose fra Kartverket</p>
             </div>
-            <ol class="tide-events" id="tide-events" aria-label="Neste flo og fjære"></ol>
+            <ol class="tide-events" id="tide-events" aria-label="Flo og fjære i dag"></ol>
             <p class="tide-status" id="tide-status" role="status" aria-live="polite">Henter tidevann ...</p>
         </section>
             </article>
@@ -460,18 +460,12 @@
         const tideApiUrl = 'https://vannstand.kartverket.no/tideapi.php';
         const tideHeightFormat = new Intl.NumberFormat('nb-NO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         const tideTimeFormat = new Intl.DateTimeFormat('nb-NO', { timeZone: 'Europe/Oslo', hour: '2-digit', minute: '2-digit' });
-        const tideDateFormat = new Intl.DateTimeFormat('nb-NO', { timeZone: 'Europe/Oslo', weekday: 'short', day: 'numeric', month: 'short' });
 
         function osloDateString(date) {
             const parts = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
                 timeZone: 'Europe/Oslo', year: 'numeric', month: '2-digit', day: '2-digit'
             }).formatToParts(date).map(part => [part.type, part.value]));
             return `${parts.year}-${parts.month}-${parts.day}`;
-        }
-
-        function dateAfter(dateString, days) {
-            const [year, month, day] = dateString.split('-').map(Number);
-            return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
         }
 
         async function updateTides() {
@@ -485,7 +479,7 @@
                     lat: '58.9234',
                     lon: '6.0987',
                     fromtime: `${today}T00:00`,
-                    totime: `${dateAfter(today, 2)}T00:00`,
+                    totime: `${today}T23:59`,
                     datatype: 'tab',
                     refcode: 'cd',
                     lang: 'nb',
@@ -506,7 +500,10 @@
                         type: element.getAttribute('flag'),
                         height: Number(element.getAttribute('value'))
                     }))
-                    .filter(event => Number.isFinite(event.time.getTime()) && event.time > new Date() && Number.isFinite(event.height))
+                    .filter(event => Number.isFinite(event.time.getTime()) &&
+                        event.time > new Date() &&
+                        osloDateString(event.time) === today &&
+                        Number.isFinite(event.height))
                     .slice(0, 4);
 
                 if (!location || events.length === 0) throw new Error('Ingen tidevannstider tilgjengelig');
@@ -520,10 +517,7 @@
                     const kind = document.createElement('span');
                     kind.className = 'tide-kind';
                     kind.textContent = event.type === 'high' ? 'Flo' : 'Fjære';
-                    const date = document.createElement('span');
-                    date.className = 'tide-date';
-                    date.textContent = tideDateFormat.format(event.time);
-                    label.append(kind, date);
+                    label.append(kind);
 
                     const details = document.createElement('span');
                     details.className = 'tide-detail';
