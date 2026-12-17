@@ -130,7 +130,7 @@
 
         .rain-summary-value { display: flex; align-items: baseline; gap: 5px; }
 
-        .rain-percent, .rain-temperature { font-size: 24px; font-weight: 730; line-height: 1; font-variant-numeric: tabular-nums; }
+        .rain-percent, .rain-temperature { font-size: clamp(42px, 7vw, 66px); font-weight: 730; line-height: 1; font-variant-numeric: tabular-nums; }
 
         .rain-percent-sign, .rain-temperature-unit { color: #f1c764; font-size: 12px; font-weight: 650; }
 
@@ -172,7 +172,7 @@
 
         .tide-detail { display: flex; align-items: baseline; gap: 8px; font-size: 13px; font-variant-numeric: tabular-nums; }
 
-        .tide-time { font-size: 16px; font-weight: 750; }
+        .tide-time { font-size: clamp(42px, 7vw, 66px); font-weight: 750; font-variant-numeric: tabular-nums; }
 
         .tide-height { color: var(--muted); }
 
@@ -221,10 +221,11 @@
             .rain-summary-group { padding-right: 8px; }
             .rain-summary-group:last-child { padding-left: 8px; }
             .rain-summary-value { gap: 3px; }
-            .rain-percent, .rain-temperature { font-size: 17px; }
+            .rain-percent, .rain-temperature { font-size: 38px; }
             .rain-percent-sign, .rain-temperature-unit { font-size: 10px; }
             .rain-summary-heading { font-size: 9px; }
             .rain-summary-label { font-size: 10px; }
+            .tide-time { font-size: 38px; }
             .forecast { padding-top: 8px; }
             .forecast-time, .forecast-mm { font-size: 9px; }
             .rain-icon { height: 19px; margin: 2px auto; font-size: 14px; line-height: 19px; }
