@@ -40,9 +40,18 @@
 
         .live::before { width: 7px; height: 7px; border-radius: 50%; background: #3a9b70; content: ""; }
 
-        .dashboard { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(300px, .85fr); gap: 14px; }
+        .dashboard {
+            display: grid;
+            grid-template-columns: minmax(0, 1.15fr) minmax(300px, .85fr);
+            gap: 1px;
+            overflow: hidden;
+            border: 1px solid rgba(24, 58, 55, .12);
+            border-radius: 14px;
+            background: #164f4d;
+            box-shadow: 0 12px 34px rgba(24, 58, 55, .11);
+        }
 
-        .wind-panel, .combined-panel { min-width: 0; border: 1px solid rgba(24, 58, 55, .08); border-radius: 10px; }
+        .wind-panel, .combined-panel { min-width: 0; border: 0; border-radius: 0; }
 
         .wind-panel { position: relative; overflow: hidden; min-height: 310px; padding: 25px 28px; color: #f7fbf7; background: linear-gradient(120deg, #164f4d 0%, #236e68 59%, #43877a 100%); }
 
@@ -182,7 +191,7 @@
             .eyebrow { margin-bottom: 2px; font-size: 9px; }
             h1 { font-size: 23px; }
             .live { gap: 5px; padding: 6px 7px; font-size: 10px; }
-            .dashboard { gap: 8px; }
+            .dashboard { gap: 1px; }
             .wind-panel { min-height: 0; padding: 12px 14px; }
             .station-heading { gap: 4px; font-size: 11px; }
             .wind-main { gap: 10px; margin: 8px 0 9px; }
